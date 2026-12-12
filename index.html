@@ -3,109 +3,149 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تحليل طاقة المطب وعواميد النور</title>
+  <title>Smart Sustainable Road </title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main class="page">
-    <header class="top-bar">
-      <span class="badge">HTML + CSS + JS • GitHub Pages</span>
-      <h1>تحليل الجهد من المطب إلى عواميد النور</h1>
-      <p class="subtitle">
-        نسخة ويب مباشرة لحساب الجهد اللي دخل من المطب، والجهد الخارج لعواميد النور، والجهد الواصل لكل عمود بشكل منفصل.
-      </p>
+    <header class="header">
+      <span class="badge">HTML + CSS + JS • Manual, Data Analysis & PDF</span>
+      <h1>Smart Sustainable Road </h1>
+      <div class="preset-bar">
+        <button type="button" id="presetPresentationBtn" class="btn-soft">تحميل أرقام العرض المرجعية (128 / 85mW / 82%)</button>
+        <button type="button" id="presetManualBtn" class="btn-soft">ضبط أرقام يدوية سريعة (9V)</button>
+        <button type="button" id="exportPdfBtn" class="btn-pdf"> PDF</button>
+      </div>
     </header>
 
-    <section class="flow-bar">
-      <div class="flow-box">
-        <span class="num">1</span>
-        <strong>حركة المطب</strong>
-        <small id="flowMotion">ضغط يدوي</small>
-      </div>
-      <div class="flow-box">
-        <span class="num">2</span>
-        <strong>الجهد الداخل</strong>
-        <small id="flowIn">0.00 V</small>
-      </div>
-      <div class="flow-box">
-        <span class="num">3</span>
-        <strong>الجهد الخارج</strong>
-        <small id="flowOut">0.00 V</small>
-      </div>
-      <div class="flow-box">
-        <span class="num">4</span>
-        <strong>لكل عمود</strong>
-        <small id="flowEach">0.00 V</small>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>إدخال بيانات التجربة</h2>
-      <div class="inputs-grid">
+    <section class="card no-print">
+      <h2>إدخال القيم يدوياً (تحكم حر)</h2>
+      <div class="form-grid">
         <div class="field">
-          <label for="voltageInput">الجهد الداخل من المطب (V)</label>
-          <input type="number" id="voltageInput" step="0.1" min="0" value="9.0" inputmode="decimal" />
+          <label for="batteryVoltageInput">جهد البطارية (V)</label>
+          <input type="number" id="batteryVoltageInput" step="0.1" min="0" value="7.4" inputmode="decimal" />
         </div>
 
         <div class="field">
-          <label for="polesSelect">عدد عواميد النور</label>
-          <select id="polesSelect">
+          <label for="batteryChargeInput">نسبة شحن البطارية (%)</label>
+          <input type="number" id="batteryChargeInput" step="1" min="0" max="100" value="82" inputmode="decimal" />
+        </div>
+
+        <div class="field">
+          <label for="battToBumpInput">الجهد الداخل من البطارية للمطب (V)</label>
+          <input type="number" id="battToBumpInput" step="0.1" min="0" value="5.0" inputmode="decimal" />
+        </div>
+
+        <div class="field">
+          <label for="bumpVoltageInput">الجهد الداخل/الناتج من المطب (V)</label>
+          <input type="number" id="bumpVoltageInput" step="0.1" min="0" value="9.0" inputmode="decimal" />
+        </div>
+
+        <div class="field">
+          <label for="polesCountSelect">عدد عواميد النور</label>
+          <select id="polesCountSelect">
             <option value="3">3 عواميد</option>
             <option value="4" selected>4 عواميد</option>
           </select>
         </div>
 
         <div class="field">
-          <label for="efficiencyInput">نسبة الكفاءة (0.1 إلى 1.0)</label>
+          <label for="efficiencyInput">نسبة التحويل/الكفاءة (0.1 إلى 1.0)</label>
           <input type="number" id="efficiencyInput" step="0.05" min="0.1" max="1" value="0.85" inputmode="decimal" />
         </div>
 
         <div class="field">
-          <label for="motionSelect">نوع الحركة</label>
-          <select id="motionSelect">
-            <option value="ضغط يدوي">ضغط يدوي</option>
+          <label for="motionTypeSelect">نوع الحركة / الحالة</label>
+          <select id="motionTypeSelect">
             <option value="عربية لعبة">عربية لعبة</option>
+            <option value="ضغط يدوي">ضغط يدوي</option>
+            <option value="حركة مرورية (PWM 100%)">حركة مرورية (PWM 100%)</option>
+            <option value="وضع التوفير (PWM 15%)">وضع التوفير (PWM 15%)</option>
           </select>
         </div>
 
-        <div class="btn-group">
-          <button type="button" id="calcBtn" class="btn-primary">حساب وتحليل</button>
-          <button type="button" id="clearBtn" class="btn-secondary">مسح السجل</button>
+        <div class="actions">
+          <button type="button" id="analyzeBtn" class="btn-primary">حساب وتحليل</button>
+          <button type="button" id="resetBtn" class="btn-secondary">مسح السجل</button>
         </div>
       </div>
     </section>
 
-    <section class="summary-grid">
-      <div class="card stat-card">
-        <span class="stat-label">1. الجهد اللي دخل من المطب</span>
-        <strong class="stat-value gold" id="bumpInValue">0.00 V</strong>
+    <section class="kpi-grid">
+      <div class="card kpi">
+        <span class="kpi-label">جهد البطارية</span>
+        <strong class="kpi-val gold" id="kpiBattV">7.40 V</strong>
+        <small class="kpi-sub" id="kpiBattPct">الشحن: 82%</small>
       </div>
-
-      <div class="card stat-card">
-        <span class="stat-label">2. الجهد اللي خرج لعواميد النور</span>
-        <strong class="stat-value blue" id="polesOutValue">0.00 V</strong>
+      <div class="card kpi">
+        <span class="kpi-label">من البطارية إلى المطب</span>
+        <strong class="kpi-val purple" id="kpiBattToBump">5.00 V</strong>
+        <small class="kpi-sub">تغذية/تحفيز المطب</small>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">الجهد الداخل من المطب</span>
+        <strong class="kpi-val amber" id="kpiBumpIn">9.00 V</strong>
+        <small class="kpi-sub" id="kpiPowerMw">قدرة تقديرية (مثال): 85 mW</small>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">الجهد الخارج الكلي للعواميد</span>
+        <strong class="kpi-val cyan" id="kpiTotalOut">7.65 V</strong>
+        <small class="kpi-sub" id="kpiPerPoleAvg">نصيب العمود: 1.91 V</small>
       </div>
     </section>
 
     <section class="card">
-      <h2>3. الجهد اللي وصل لكل عمود بشكل منفصل</h2>
-      <div class="poles-grid" id="polesContainer"></div>
+      <h2>الجهد الواصل لكل عمود نور بشكل منفصل</h2>
+      <div class="poles-grid" id="polesGrid"></div>
     </section>
 
     <section class="card">
-      <h2>سجل التحليل (Data Analysis)</h2>
-      <div class="table-box">
+      <h2>تحليل البيانات (Data Analysis Summary)</h2>
+      <div class="analytics-grid">
+        <div class="stat-box">
+          <span>عدد القراءات المسجلة</span>
+          <strong id="statCount">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>متوسط الجهد الداخل من المطب</span>
+          <strong id="statAvgBump">0.00 V</strong>
+        </div>
+        <div class="stat-box">
+          <span>أعلى جهد للمطب / أقل جهد</span>
+          <strong id="statMinMaxBump">0.00 V / 0.00 V</strong>
+        </div>
+        <div class="stat-box">
+          <span>متوسط الجهد الخارج الكلي</span>
+          <strong id="statAvgOut">0.00 V</strong>
+        </div>
+        <div class="stat-box">
+          <span>متوسط جهد البطارية</span>
+          <strong id="statAvgBatt">0.00 V</strong>
+        </div>
+        <div class="stat-box">
+          <span>متوسط الداخل من البطارية للمطب</span>
+          <strong id="statAvgBattBump">0.00 V</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>سجل القراءات والتحليل (Data Log)</h2>
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
+              <th>#</th>
               <th>الوقت</th>
               <th>الحركة</th>
-              <th>الجهد الداخل</th>
-              <th>الجهد الخارج</th>
+              <th>البطارية</th>
+              <th>بطارية → مطب</th>
+              <th>داخل المطب</th>
+              <th>خارج العواميد</th>
               <th>تفاصيل الأعمدة</th>
             </tr>
           </thead>
-          <tbody id="historyTableBody"></tbody>
+          <tbody id="logBody"></tbody>
         </table>
       </div>
     </section>
